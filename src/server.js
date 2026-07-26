@@ -1,9 +1,10 @@
 require("dotenv").config();
 
 const app = require("./app");
+const config = require("./config");
 
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-    console.log(`🚀 API Gateway running on http://localhost:${PORT}`);
+app.listen(config.port, () => {
+    console.log(
+        `🚀 API Gateway running on http://localhost:${config.port}`
+    );
 });
