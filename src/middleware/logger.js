@@ -1,5 +1,9 @@
 const logger = (req, res, next) => {
-    console.log(`${req.method} ${req.url}`);
+    const now = new Date();
+
+    console.log(
+        `[${now.toLocaleString()}] ${req.method} ${req.originalUrl}`
+    );
 
     next();
 };
