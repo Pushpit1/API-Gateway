@@ -10,6 +10,8 @@ const app = express();
 app.use(requestId);
 app.use(logger);
 app.use(express.json());
+const responseHandler = require("./middleware/responseHandler");
+app.use(responseHandler);
 
 app.use("/api/v1", routes);
 
