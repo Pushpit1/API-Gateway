@@ -1,15 +1,21 @@
 const express = require("express");
+const helmet = require("helmet");
 const logger = require("./middleware/logger");
 const requestId = require("./middleware/requestId");
 const errorHandler = require("./middleware/errorHandler");
 const routes = require("./routes");
-
-
+const cors = require("cors");
+const corsOptions = require("./config/cors");
+const compression = require("compression");
 const app = express();
-
+const rateLimiter = require("./middleware/rateLimiter");
 app.use(requestId);
 app.use(logger);
 app.use(express.json());
+app.use(helmet());
+app.use(cors(corsOptions));
+app.use(compression());
+app.use(rateLimiter);
 const responseHandler = require("./middleware/responseHandler");
 app.use(responseHandler);
 

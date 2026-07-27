@@ -1,9 +1,20 @@
 const logger = (req, res, next) => {
-    const now = new Date();
 
-    console.log(
-        `[${now.toLocaleString()}] [${req.requestId || "N/A"}] ${req.method} ${req.originalUrl}`
-    );
+    const start = Date.now();
+
+    res.on("finish", () => {
+
+        const duration = Date.now() - start;
+
+        console.log(
+            `[${new Date().toISOString()}] ` +
+            `[${req.requestId}] ` +
+            `${req.method} ${req.originalUrl} ` +
+            `${res.statusCode} ` +
+            `${duration}ms`
+        );
+
+    });
 
     next();
 };
