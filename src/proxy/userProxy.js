@@ -1,11 +1,10 @@
 const { createProxyMiddleware } = require("http-proxy-middleware");
+const services = require("../config/services");
 
-module.exports = createProxyMiddleware({
-    target: process.env.USER_SERVICE_URL,
+const userProxy = createProxyMiddleware({
+    target: services.users.target,
     changeOrigin: true,
-    pathRewrite: (path) => {
-        console.log("Incoming path:", path);
-        return "/users" + path;
-    },
-    logLevel: "debug"
+    pathRewrite: (path) => services.users.route + path,
 });
+
+module.exports = userProxy;

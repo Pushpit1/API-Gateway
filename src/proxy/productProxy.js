@@ -1,7 +1,10 @@
 const { createProxyMiddleware } = require("http-proxy-middleware");
+const services = require("../config/services");
 
-module.exports = createProxyMiddleware({
-    target: process.env.PRODUCT_SERVICE_URL,
+const productProxy = createProxyMiddleware({
+    target: services.products.target,
     changeOrigin: true,
-    pathRewrite: (path) => "/products" + path
+    pathRewrite: (path) => services.products.route + path,
 });
+
+module.exports = productProxy;
