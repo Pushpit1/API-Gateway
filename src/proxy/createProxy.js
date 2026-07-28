@@ -13,7 +13,14 @@ timeout: 5000,
                 console.log(
                     `[Proxy] ${req.method} ${req.originalUrl} -> ${service.target}`
                 );
-            },
+            },proxyReq: (proxyReq, req) => {
+
+    proxyReq.setHeader("x-request-id", req.id);
+
+    console.log(
+        `[${req.id}] ${req.method} ${req.originalUrl} -> ${service.target}`
+    );
+},
 
             error: (err, req, res) => {
                 console.error(
