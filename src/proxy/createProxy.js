@@ -1,11 +1,19 @@
 const { createProxyMiddleware } = require("http-proxy-middleware");
+
 const CircuitBreaker = require("../utils/circuitBreaker");
+const LoadBalancer = require("../utils/loadBalancer");
+
 const retryRequest = require("../utils/retryRequest");
 const config = require("../config");
 
-const breakers = {};
+const bodyForwarder = require("./bodyForwarder");
+const proxyLogger = require("./proxyLogger");
+const proxyError = require("./proxyError");
 
-const createProxy = (service) => {
+const breakers = {};
+const balancers = {};
+
+function createProxy(service) {
     if (!breakers[service.route]) {
         breakers[service.route] = new CircuitBreaker(
             config.circuitBreaker.failureThreshold,
@@ -14,53 +22,37 @@ const createProxy = (service) => {
     }
 
     const breaker = breakers[service.route];
+    if (!balancers[service.route]) {
+    balancers[service.route] = new LoadBalancer(service.targets);
+}
 
+const balancer = balancers[service.route];
     return createProxyMiddleware({
-        target: service.target,
+        router: () => {
+    const target = balancer.next();
+
+    console.log(
+        `➡️ ${service.route} -> ${target}`
+    );
+
+    return target;
+},
         changeOrigin: true,
 
         proxyTimeout: config.proxyTimeout,
         timeout: config.requestTimeout,
 
-        /**
-         * Express has already stripped the mount path.
-         * req.url is "/".
-         * We prepend the backend route.
-         */
-        pathRewrite: (path, req) => {
-    console.log("pathRewrite:");
-    console.log("  path      =", path);
-    console.log("  req.url   =", req.url);
-    console.log("  original  =", req.originalUrl);
-
-    return service.route + path;
-},
+        pathRewrite: (path) => {
+            return service.route + path;
+        },
 
         on: {
             proxyReq: (proxyReq, req) => {
                 proxyReq.setHeader("x-request-id", req.id);
-                if (
-    req.body &&
-    ["POST", "PUT", "PATCH"].includes(req.method)
-) {
-    const bodyData = JSON.stringify(req.body);
 
-    proxyReq.setHeader(
-        "Content-Type",
-        "application/json"
-    );
+                bodyForwarder(proxyReq, req);
 
-    proxyReq.setHeader(
-        "Content-Length",
-        Buffer.byteLength(bodyData)
-    );
-
-    proxyReq.write(bodyData);
-}
-
-                console.log(
-                    `[${req.id}] ${req.method} ${req.originalUrl} -> ${service.target}${service.route}${req.url}`
-                );
+                proxyLogger(req, service);
             },
 
             proxyRes: () => {
@@ -68,29 +60,16 @@ const createProxy = (service) => {
             },
 
             error: async (err, req, res) => {
-                breaker.failure();
-
-                try {
-                    await retryRequest(
-                        async () => {
-                            throw err;
-                        },
-                        config.retry.retries,
-                        config.retry.delay
-                    );
-                } catch (retryError) {
-                    console.error("Proxy Error:", retryError.message);
-
-                    if (!res.headersSent) {
-                        res.status(502).json({
-                            success: false,
-                            message: "Service unavailable after retries",
-                        });
-                    }
-                }
+                await proxyError(
+                    err,
+                    res,
+                    breaker,
+                    retryRequest,
+                    config
+                );
             },
         },
     });
-};
+}
 
 module.exports = createProxy;

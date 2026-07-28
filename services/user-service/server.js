@@ -31,6 +31,8 @@ app.post("/users", (req, res) => {
     });
 });
 
-app.listen(4001, () => {
-    console.log("User Service running on port 4001");
+const PORT = process.env.PORT || 4001;
+
+app.listen(PORT, () => {
+    console.log(`User Service running on port ${PORT}`);
 });

@@ -1,7 +1,4 @@
-const corsOptions = {
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true
+module.exports = {
+    origin: ["http://localhost:5173"],
+    credentials: true,
 };
-
-module.exports = corsOptions;
