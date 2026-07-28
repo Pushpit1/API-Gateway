@@ -22,21 +22,26 @@ function createProxy(service) {
     }
 
     const breaker = breakers[service.route];
-    if (!balancers[service.route]) {
-    balancers[service.route] = new LoadBalancer(service.targets);
-}
 
-const balancer = balancers[service.route];
+    if (!balancers[service.route]) {
+        balancers[service.route] = new LoadBalancer(
+            service.targets
+        );
+    }
+
+    const balancer = balancers[service.route];
+
     return createProxyMiddleware({
         router: () => {
-    const target = balancer.next();
+            const target = balancer.next();
 
-    console.log(
-        `➡️ ${service.route} -> ${target}`
-    );
+            console.log(
+                `➡️ ${service.route} -> ${target}`
+            );
 
-    return target;
-},
+            return target;
+        },
+
         changeOrigin: true,
 
         proxyTimeout: config.proxyTimeout,
@@ -48,7 +53,27 @@ const balancer = balancers[service.route];
 
         on: {
             proxyReq: (proxyReq, req) => {
-                proxyReq.setHeader("x-request-id", req.id);
+                // Existing header
+                proxyReq.setHeader(
+                    "x-request-id",
+                    req.id
+                );
+
+                // Gateway headers
+                proxyReq.setHeader(
+                    "x-gateway",
+                    "Production API Gateway"
+                );
+
+                proxyReq.setHeader(
+                    "x-gateway-version",
+                    "1.0"
+                );
+
+                proxyReq.setHeader(
+                    "x-forwarded-by",
+                    "Node API Gateway"
+                );
 
                 bodyForwarder(proxyReq, req);
 
