@@ -9,7 +9,7 @@ const config = require("../config");
 const bodyForwarder = require("./bodyForwarder");
 const proxyLogger = require("./proxyLogger");
 const proxyError = require("./proxyError");
-
+const transformRules = require("../config/transformRules");
 const breakers = {};
 const balancers = {};
 
@@ -21,10 +21,9 @@ function sanitize(data) {
     if (data && typeof data === "object") {
         const obj = { ...data };
 
-        delete obj.password;
-        delete obj.secret;
-        delete obj.internalId;
-        delete obj.__v;
+        transformRules.removeFields.forEach((field) => {
+            delete obj[field];
+        });
 
         for (const key in obj) {
             obj[key] = sanitize(obj[key]);
@@ -35,7 +34,6 @@ function sanitize(data) {
 
     return data;
 }
-
 function createProxy(service) {
     if (!breakers[service.route]) {
         breakers[service.route] = new CircuitBreaker(
