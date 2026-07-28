@@ -4,12 +4,33 @@ const app = express();
 
 app.use(express.json());
 
-const userRoutes = require("./routes/users");
+let users = [
+    { id: 1, name: "Alice" },
+    { id: 2, name: "Bob" },
+];
 
-app.use("/users", userRoutes);
+app.get("/users", (req, res) => {
+    res.json(users);
+});
 
-const PORT = 4001;
+app.post("/users", (req, res) => {
+    const { name, email, age } = req.body;
 
-app.listen(PORT, () => {
-    console.log(`User Service running on port ${PORT}`);
+    const newUser = {
+        id: users.length + 1,
+        name,
+        email,
+        age,
+    };
+
+    users.push(newUser);
+
+    res.status(201).json({
+        success: true,
+        user: newUser,
+    });
+});
+
+app.listen(4001, () => {
+    console.log("User Service running on port 4001");
 });

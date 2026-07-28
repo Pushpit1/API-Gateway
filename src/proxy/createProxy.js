@@ -28,12 +28,35 @@ const createProxy = (service) => {
          * We prepend the backend route.
          */
         pathRewrite: (path, req) => {
-            return service.route + path;
-        },
+    console.log("pathRewrite:");
+    console.log("  path      =", path);
+    console.log("  req.url   =", req.url);
+    console.log("  original  =", req.originalUrl);
+
+    return service.route + path;
+},
 
         on: {
             proxyReq: (proxyReq, req) => {
                 proxyReq.setHeader("x-request-id", req.id);
+                if (
+    req.body &&
+    ["POST", "PUT", "PATCH"].includes(req.method)
+) {
+    const bodyData = JSON.stringify(req.body);
+
+    proxyReq.setHeader(
+        "Content-Type",
+        "application/json"
+    );
+
+    proxyReq.setHeader(
+        "Content-Length",
+        Buffer.byteLength(bodyData)
+    );
+
+    proxyReq.write(bodyData);
+}
 
                 console.log(
                     `[${req.id}] ${req.method} ${req.originalUrl} -> ${service.target}${service.route}${req.url}`
