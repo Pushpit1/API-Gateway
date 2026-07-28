@@ -13,6 +13,19 @@ const createProxy = (service) => {
                     `[Proxy] ${req.method} ${req.originalUrl} -> ${service.target}`
                 );
             },
+
+            error: (err, req, res) => {
+                console.error(
+                    `[Proxy Error] ${req.method} ${req.originalUrl}`
+                );
+
+                if (!res.headersSent) {
+                    res.status(502).json({
+                        success: false,
+                        message: "Service unavailable",
+                    });
+                }
+            },
         },
     });
 };
