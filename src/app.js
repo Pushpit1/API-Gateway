@@ -12,8 +12,16 @@ const corsOptions = require("./config/cors");
 const compression = require("compression");
 const app = express();
 const rateLimiter = require("./middleware/rateLimiter");
+const {
+    metricsMiddleware,
+} = require("./middleware/metrics");
+
+const metricsRoutes = require("./routes/metrics");
+
 app.use(requestId);
 app.use(logger);
+app.use(metricsMiddleware);
+
 app.use(express.json());
 app.use(helmet());
 app.use(cors(corsOptions));
@@ -27,7 +35,7 @@ app.use("/api/v1", routes);
 Object.values(services).forEach((service) => {
     app.use(service.route, createProxy(service));
 });
-
+app.use("/metrics", metricsRoutes);
 app.use((req, res) => {
     res.status(404).json({
         success: false,
