@@ -5,8 +5,20 @@ const app = express();
 app.use(express.json());
 
 let users = [
-    { id: 1, name: "Alice" },
-    { id: 2, name: "Bob" },
+    {
+        id: 1,
+        name: "Alice",
+        password: "alice123",
+        secret: "admin",
+        internalId: 101,
+    },
+    {
+        id: 2,
+        name: "Bob",
+        password: "bob123",
+        secret: "manager",
+        internalId: 102,
+    },
 ];
 
 app.get("/users", (req, res) => {

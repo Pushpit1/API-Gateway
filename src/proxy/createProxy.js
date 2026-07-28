@@ -13,6 +13,29 @@ const proxyError = require("./proxyError");
 const breakers = {};
 const balancers = {};
 
+function sanitize(data) {
+    if (Array.isArray(data)) {
+        return data.map(sanitize);
+    }
+
+    if (data && typeof data === "object") {
+        const obj = { ...data };
+
+        delete obj.password;
+        delete obj.secret;
+        delete obj.internalId;
+        delete obj.__v;
+
+        for (const key in obj) {
+            obj[key] = sanitize(obj[key]);
+        }
+
+        return obj;
+    }
+
+    return data;
+}
+
 function createProxy(service) {
     if (!breakers[service.route]) {
         breakers[service.route] = new CircuitBreaker(
@@ -24,18 +47,20 @@ function createProxy(service) {
     const breaker = breakers[service.route];
 
     if (!balancers[service.route]) {
-        balancers[service.route] = new LoadBalancer(
-            service.targets
-        );
+        balancers[service.route] =
+            new LoadBalancer(service.targets);
     }
 
     const balancer = balancers[service.route];
 
+     
     return createProxyMiddleware({
         router: () => {
             const target = balancer.next();
 
-            console.log(`➡️ ${service.route} -> ${target}`);
+            console.log(
+                `➡️ ${service.route} -> ${target}`
+            );
 
             return target;
         },
@@ -54,37 +79,30 @@ function createProxy(service) {
         on: {
             proxyReq: (proxyReq, req) => {
                 proxyReq.setHeader("x-request-id", req.id);
-
                 proxyReq.setHeader(
                     "x-gateway",
                     "Production API Gateway"
                 );
-
                 proxyReq.setHeader(
                     "x-gateway-version",
                     "1.0"
                 );
-
                 proxyReq.setHeader(
                     "x-forwarded-by",
                     "Node API Gateway"
                 );
-
                 proxyReq.setHeader(
                     "x-request-start",
                     Date.now().toString()
                 );
-
                 proxyReq.setHeader(
                     "x-api-version",
                     "v1"
                 );
-
                 proxyReq.setHeader(
                     "x-client-type",
                     req.user ? "jwt" : "api-key"
                 );
-
                 proxyReq.setHeader(
                     "x-http-method",
                     req.method
@@ -106,11 +124,14 @@ function createProxy(service) {
                     breaker.success();
 
                     try {
-                        const data = JSON.parse(body);
+                        let data = JSON.parse(body);
+
+                        data = sanitize(data);
 
                         res.status(proxyRes.statusCode).json({
                             success: true,
-                            gateway: "Production API Gateway",
+                            gateway:
+                                "Production API Gateway",
                             timestamp: Date.now(),
                             data,
                         });
