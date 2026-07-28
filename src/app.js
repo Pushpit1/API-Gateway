@@ -15,6 +15,7 @@ const rateLimiter = require("./middleware/rateLimiter");
 const {
     metricsMiddleware,
 } = require("./middleware/metrics");
+const authenticate = require("./middleware/authenticate");
 
 const metricsRoutes = require("./routes/metrics");
 const healthRoutes = require("./routes/health");
@@ -33,8 +34,13 @@ app.use(responseHandler);
 app.use("/api/v1", routes);
 
 Object.values(services).forEach((service) => {
-    app.use(service.route, createProxy(service));
+    app.use(
+        service.route,
+        authenticate,
+        createProxy(service)
+    );
 });
+
 app.use("/metrics", metricsRoutes);
 app.use("/health", healthRoutes);
 
