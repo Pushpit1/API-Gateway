@@ -35,14 +35,14 @@ function createProxy(service) {
         router: () => {
             const target = balancer.next();
 
-            console.log(
-                `➡️ ${service.route} -> ${target}`
-            );
+            console.log(`➡️ ${service.route} -> ${target}`);
 
             return target;
         },
 
         changeOrigin: true,
+
+        selfHandleResponse: true,
 
         proxyTimeout: config.proxyTimeout,
         timeout: config.requestTimeout,
@@ -53,13 +53,8 @@ function createProxy(service) {
 
         on: {
             proxyReq: (proxyReq, req) => {
-                // Existing Request ID
-                proxyReq.setHeader(
-                    "x-request-id",
-                    req.id
-                );
+                proxyReq.setHeader("x-request-id", req.id);
 
-                // Gateway Information
                 proxyReq.setHeader(
                     "x-gateway",
                     "Production API Gateway"
@@ -75,7 +70,6 @@ function createProxy(service) {
                     "Node API Gateway"
                 );
 
-                // Request Metadata
                 proxyReq.setHeader(
                     "x-request-start",
                     Date.now().toString()
@@ -101,8 +95,29 @@ function createProxy(service) {
                 proxyLogger(req, service);
             },
 
-            proxyRes: () => {
-                breaker.success();
+            proxyRes: (proxyRes, req, res) => {
+                let body = "";
+
+                proxyRes.on("data", (chunk) => {
+                    body += chunk;
+                });
+
+                proxyRes.on("end", () => {
+                    breaker.success();
+
+                    try {
+                        const data = JSON.parse(body);
+
+                        res.status(proxyRes.statusCode).json({
+                            success: true,
+                            gateway: "Production API Gateway",
+                            timestamp: Date.now(),
+                            data,
+                        });
+                    } catch (err) {
+                        res.status(proxyRes.statusCode).send(body);
+                    }
+                });
             },
 
             error: async (err, req, res) => {
