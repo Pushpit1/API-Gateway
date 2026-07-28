@@ -53,13 +53,13 @@ function createProxy(service) {
 
         on: {
             proxyReq: (proxyReq, req) => {
-                // Existing header
+                // Existing Request ID
                 proxyReq.setHeader(
                     "x-request-id",
                     req.id
                 );
 
-                // Gateway headers
+                // Gateway Information
                 proxyReq.setHeader(
                     "x-gateway",
                     "Production API Gateway"
@@ -73,6 +73,27 @@ function createProxy(service) {
                 proxyReq.setHeader(
                     "x-forwarded-by",
                     "Node API Gateway"
+                );
+
+                // Request Metadata
+                proxyReq.setHeader(
+                    "x-request-start",
+                    Date.now().toString()
+                );
+
+                proxyReq.setHeader(
+                    "x-api-version",
+                    "v1"
+                );
+
+                proxyReq.setHeader(
+                    "x-client-type",
+                    req.user ? "jwt" : "api-key"
+                );
+
+                proxyReq.setHeader(
+                    "x-http-method",
+                    req.method
                 );
 
                 bodyForwarder(proxyReq, req);
