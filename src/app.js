@@ -12,6 +12,7 @@ const corsOptions = require("./config/cors");
 const compression = require("compression");
 const app = express();
 const rateLimiter = require("./middleware/rateLimiter");
+const authorize = require("./middleware/authorize");
 const {
     metricsMiddleware,
 } = require("./middleware/metrics");
@@ -33,13 +34,19 @@ app.use(responseHandler);
 
 app.use("/api/v1", routes);
 
-Object.values(services).forEach((service) => {
-    app.use(
-        service.route,
-        authenticate,
-        createProxy(service)
-    );
-});
+app.use(
+    "/users",
+    authenticate,
+    authorize("admin"),
+    createProxy(services.users)
+);
+
+app.use(
+    "/products",
+    authenticate,
+    authorize("admin", "user", "manager"),
+    createProxy(services.products)
+);
 
 app.use("/metrics", metricsRoutes);
 app.use("/health", healthRoutes);
