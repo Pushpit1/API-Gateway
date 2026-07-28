@@ -6,7 +6,7 @@ const token = jwt.sign(
     {
         userId: 1,
         name: "Pushpit",
-        role: "user",
+        role: "admin",
     },
     process.env.JWT_SECRET,
     {

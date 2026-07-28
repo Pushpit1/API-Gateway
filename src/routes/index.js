@@ -1,11 +1,9 @@
 const express = require("express");
-const infoRouter = require("./info");
+
 const router = express.Router();
 
-const healthRouter = require("./health");
-const testRouter = require("./test");
+const apiV1 = require("./apiV1");
 
-router.use("/health", healthRouter);
-router.use("/test", testRouter);
-router.use("/info", infoRouter);
+router.use("/v1", apiV1);
+
 module.exports = router;
