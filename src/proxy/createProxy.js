@@ -4,7 +4,8 @@ const createProxy = (service) => {
     return createProxyMiddleware({
         target: service.target,
         changeOrigin: true,
-
+proxyTimeout: 5000,
+timeout: 5000,
         pathRewrite: (path) => service.route + path,
 
         on: {
