@@ -17,7 +17,7 @@ const {
 } = require("./middleware/metrics");
 
 const metricsRoutes = require("./routes/metrics");
-
+const healthRoutes = require("./routes/health");
 app.use(requestId);
 app.use(logger);
 app.use(metricsMiddleware);
@@ -36,6 +36,8 @@ Object.values(services).forEach((service) => {
     app.use(service.route, createProxy(service));
 });
 app.use("/metrics", metricsRoutes);
+app.use("/health", healthRoutes);
+
 app.use((req, res) => {
     res.status(404).json({
         success: false,
