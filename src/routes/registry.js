@@ -23,3 +23,22 @@ router.post("/register", (req, res) => {
 });
 
 module.exports = router;
+
+router.delete("/deregister", (req, res) => {
+    const { service, url } = req.body;
+
+    if (!service || !url) {
+        return res.status(400).json({
+            success: false,
+            message: "service and url are required",
+        });
+    }
+
+    registry.deregister(service, url);
+
+    res.json({
+        success: true,
+        message: "Service deregistered successfully",
+        instances: registry.getInstances(service),
+    });
+});
