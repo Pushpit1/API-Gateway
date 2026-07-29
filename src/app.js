@@ -13,9 +13,8 @@ const app = express();
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./docs/swagger");
 const metricsMiddleware = require("./middleware/metricsMiddleware");
-
+const metricsRoutes = require("./routes/metricsRoutes");
 const responseHandler = require("./middleware/responseHandler");
-const metricsRoutes = require("./routes/metrics");
 const healthRoutes = require("./routes/health");
 const structuredLogger = require("./middleware/structuredLogger");
 app.use(express.json());
@@ -37,8 +36,9 @@ app.use(
     swaggerUi.serve,
     swaggerUi.setup(swaggerSpec)
 ); 
-app.use("/api", routes);
 app.use("/metrics", metricsRoutes);
+
+app.use("/api", routes);
 app.use("/health", healthRoutes);
 
 app.use(notFound);
