@@ -54,6 +54,27 @@ class ServiceRegistry {
     return true;
 }
 
+cleanup(timeout = 30000) {
+    const now = Date.now();
+
+    for (const [serviceName, instances] of this.services.entries()) {
+
+        const alive = instances.filter(
+            (instance) => now - instance.lastHeartbeat < timeout
+        );
+
+        if (alive.length !== instances.length) {
+            console.log(
+                `🧹 Removed ${
+                    instances.length - alive.length
+                } dead instance(s) from ${serviceName}`
+            );
+        }
+
+        this.services.set(serviceName, alive);
+    }
+}
+
     getInstances(serviceName) {
         const instances = this.services.get(serviceName) || [];
 
