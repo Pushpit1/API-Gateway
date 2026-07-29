@@ -6,7 +6,7 @@ module.exports = (req, res, next) => {
 
         const log = {
             timestamp: new Date().toISOString(),
-            requestId: req.requestId,
+            requestId: req.reqid,
             method: req.method,
             path: req.originalUrl,
             status: res.statusCode,

@@ -1,5 +1,6 @@
 async function proxyError(
     err,
+    req,
     res,
     breaker,
     retryRequest,
@@ -16,17 +17,32 @@ async function proxyError(
             config.retry.delay
         );
     } catch (retryError) {
-        console.error("Proxy Error:", retryError.message);
 
-        if (res.headersSent) return;
-
-        const timeoutErrors = [
+        const status = [
             "ETIMEDOUT",
             "ECONNABORTED",
             "ESOCKETTIMEDOUT",
-        ];
+        ].includes(retryError.code)
+            ? 504
+            : 502;
 
-        if (timeoutErrors.includes(retryError.code)) {
+        const log = {
+            timestamp: new Date().toISOString(),
+            level: "ERROR",
+            requestId: req.reqid,
+            method: req.method,
+            path: req.originalUrl,
+            status,
+            code: retryError.code,
+            message: retryError.message,
+            ip: req.ip,
+        };
+
+        console.error(JSON.stringify(log));
+
+        if (res.headersSent) return;
+
+        if (status === 504) {
             return res.status(504).json({
                 success: false,
                 message: "Gateway Timeout",

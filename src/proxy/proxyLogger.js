@@ -1,6 +1,6 @@
-function proxyLogger(req, service) {
+function proxyLogger(req) {
     console.log(
-        `[${req.id}] ${req.method} ${req.originalUrl} -> ${service.target}${service.route}${req.url}`
+        `[${req.reqid}] ${req.method} ${req.originalUrl} -> ${req.target}`
     );
 }
 

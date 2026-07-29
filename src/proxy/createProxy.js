@@ -56,15 +56,15 @@ function createProxy(service) {
 
      
     return createProxyMiddleware({
-        router: () => {
-            const target = balancer.next();
+        router: (req) => {
+    const target = balancer.next();
 
-            console.log(
-                `➡️ ${service.route} -> ${target}`
-            );
+    req.target = target;
 
-            return target;
-        },
+    console.log(`➡️ ${service.route} -> ${target}`);
+
+    return target;
+},
 
         changeOrigin: true,
 
@@ -79,7 +79,7 @@ function createProxy(service) {
 
         on: {
             proxyReq: (proxyReq, req) => {
-                proxyReq.setHeader("x-request-id", req.requestId);
+                proxyReq.setHeader("x-request-id", req.reqid);
                 proxyReq.setHeader(
                     "x-gateway",
                     "Production API Gateway"
@@ -143,14 +143,15 @@ function createProxy(service) {
             },
 
             error: async (err, req, res) => {
-                await proxyError(
-                    err,
-                    res,
-                    breaker,
-                    retryRequest,
-                    config
-                );
-            },
+    await proxyError(
+        err,
+        req,
+        res,
+        breaker,
+        retryRequest,
+        config
+    );
+},
         },
     });
 }

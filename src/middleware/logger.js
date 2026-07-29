@@ -8,7 +8,7 @@ const logger = (req, res, next) => {
 
         console.log(
             `[${new Date().toISOString()}] ` +
-            `[${req.requestId}] ` +
+            `[${req.reqid}] ` +
             `${req.method} ${req.originalUrl} ` +
             `${res.statusCode} ` +
             `${duration}ms`
