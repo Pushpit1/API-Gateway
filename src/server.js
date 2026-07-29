@@ -8,6 +8,7 @@ validateEnv();
 const app = require("./app");
 const config = require("./config");
 const startCleanup = require("./registry/cleanup");
+
 // Start HTTP Server
 const server = app.listen(config.port, () => {
     console.log(

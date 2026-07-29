@@ -79,7 +79,7 @@ function createProxy(service) {
 
         on: {
             proxyReq: (proxyReq, req) => {
-                proxyReq.setHeader("x-request-id", req.id);
+                proxyReq.setHeader("x-request-id", req.requestId);
                 proxyReq.setHeader(
                     "x-gateway",
                     "Production API Gateway"

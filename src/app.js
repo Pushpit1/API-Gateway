@@ -19,7 +19,7 @@ const {
 const responseHandler = require("./middleware/responseHandler");
 const metricsRoutes = require("./routes/metrics");
 const healthRoutes = require("./routes/health");
-
+const structuredLogger = require("./middleware/structuredLogger");
 app.use(express.json());
 
 app.use(helmet());
@@ -29,6 +29,7 @@ app.use(compression());
 app.use(limiter);
 
 app.use(requestId);
+app.use(structuredLogger);
 app.use(logger);
 app.use(metricsMiddleware);
 app.use(responseHandler);
