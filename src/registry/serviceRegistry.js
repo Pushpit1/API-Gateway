@@ -11,7 +11,10 @@ class ServiceRegistry {
         const instances = this.services.get(serviceName);
 
         if (!instances.includes(url)) {
-            instances.push(url);
+           instances.push({
+    url,
+    lastHeartbeat: Date.now(),
+});
         }
 
         console.log(
@@ -27,18 +30,34 @@ class ServiceRegistry {
         const instances = this.services.get(serviceName);
 
         const updated = instances.filter(
-            (instance) => instance !== url
-        );
-
+    (instance) => instance.url !== url
+);
         this.services.set(serviceName, updated);
 
         console.log(
             `❌ Removed ${serviceName} -> ${url}`
         );
     }
+    heartbeat(serviceName, url) {
+    const instances = this.services.get(serviceName);
+
+    if (!instances) return false;
+
+    const instance = instances.find(
+        (i) => i.url === url
+    );
+
+    if (!instance) return false;
+
+    instance.lastHeartbeat = Date.now();
+
+    return true;
+}
 
     getInstances(serviceName) {
-        return this.services.get(serviceName) || [];
+        const instances = this.services.get(serviceName) || [];
+
+return instances.map(instance => instance.url);
     }
 
     getAllServices() {
