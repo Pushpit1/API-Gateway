@@ -1,5 +1,6 @@
 module.exports = {
     users: {
+        name: "users",
         route: "/users",
         targets: [
             process.env.USER_SERVICE_URL,
@@ -8,6 +9,7 @@ module.exports = {
     },
 
     products: {
+        name: "products",
         route: "/products",
         targets: [
             process.env.PRODUCT_SERVICE_URL,

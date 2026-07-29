@@ -17,6 +17,22 @@ const server = app.listen(config.port, () => {
 
 startCleanup();
 
+const registry = require("./registry/serviceRegistry");
+
+registry.register("users", process.env.USER_SERVICE_URL);
+
+if (process.env.USER_SERVICE_URL_2) {
+    registry.register(
+        "users",
+        process.env.USER_SERVICE_URL_2
+    );
+}
+
+registry.register(
+    "products",
+    process.env.PRODUCT_SERVICE_URL
+);
+
 // Graceful Shutdown Function
 const gracefulShutdown = (signal) => {
     console.log(`\n${signal} received. Starting graceful shutdown...`);

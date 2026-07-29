@@ -45,9 +45,12 @@ function createProxy(service) {
     const breaker = breakers[service.route];
 
     if (!balancers[service.route]) {
-        balancers[service.route] =
-            new LoadBalancer(service.targets);
-    }
+    balancers[service.route] =
+        new LoadBalancer(
+            service.name,
+            service.targets
+        );
+}
 
     const balancer = balancers[service.route];
 
