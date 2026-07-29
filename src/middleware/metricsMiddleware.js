@@ -1,8 +1,4 @@
-const metrics = {
-    totalRequests: 0,
-    totalResponseTime: 0,
-    routes: {},
-};
+const metrics = require("../metrics/metricsStore");
 
 const metricsMiddleware = (req, res, next) => {
     const start = Date.now();
@@ -25,7 +21,4 @@ const metricsMiddleware = (req, res, next) => {
     next();
 };
 
-module.exports = {
-    metrics,
-    metricsMiddleware,
-};
+module.exports = metricsMiddleware;

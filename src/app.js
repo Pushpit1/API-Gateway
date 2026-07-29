@@ -12,9 +12,7 @@ const compression = require("compression");
 const app = express();
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./docs/swagger");
-const {
-    metricsMiddleware,
-} = require("./middleware/metrics");
+const metricsMiddleware = require("./middleware/metricsMiddleware");
 
 const responseHandler = require("./middleware/responseHandler");
 const metricsRoutes = require("./routes/metrics");

@@ -2,7 +2,7 @@ const express = require("express");
 
 const router = express.Router();
 
-const { metrics } = require("../middleware/metrics");
+const { metrics } = require("../middleware/metricsMiddleware");
 
 router.get("/", (req, res) => {
 
