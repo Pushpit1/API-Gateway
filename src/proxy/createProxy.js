@@ -10,6 +10,7 @@ const bodyForwarder = require("./bodyForwarder");
 const proxyLogger = require("./proxyLogger");
 const proxyError = require("./proxyError");
 const transformRules = require("../config/transformRules");
+
 const breakers = {};
 const balancers = {};
 
@@ -34,6 +35,7 @@ function sanitize(data) {
 
     return data;
 }
+
 function createProxy(service) {
     if (!breakers[service.route]) {
         breakers[service.route] = new CircuitBreaker(
@@ -45,26 +47,20 @@ function createProxy(service) {
     const breaker = breakers[service.route];
 
     if (!balancers[service.route]) {
-    balancers[service.route] =
-        new LoadBalancer(
+        balancers[service.route] = new LoadBalancer(
             service.name,
             service.targets
         );
-}
+    }
 
     const balancer = balancers[service.route];
 
-     
     return createProxyMiddleware({
         router: (req) => {
-    const target = balancer.next();
-
-    req.target = target;
-
-    console.log(`➡️ ${service.route} -> ${target}`);
-
-    return target;
-},
+            const target = balancer.next();
+            req.target = target;
+            return target;
+        },
 
         changeOrigin: true,
 
@@ -80,26 +76,14 @@ function createProxy(service) {
         on: {
             proxyReq: (proxyReq, req) => {
                 proxyReq.setHeader("x-request-id", req.reqid);
-                proxyReq.setHeader(
-                    "x-gateway",
-                    "Production API Gateway"
-                );
-                proxyReq.setHeader(
-                    "x-gateway-version",
-                    "1.0"
-                );
-                proxyReq.setHeader(
-                    "x-forwarded-by",
-                    "Node API Gateway"
-                );
+                proxyReq.setHeader("x-gateway", "Production API Gateway");
+                proxyReq.setHeader("x-gateway-version", "1.0");
+                proxyReq.setHeader("x-forwarded-by", "Node API Gateway");
                 proxyReq.setHeader(
                     "x-request-start",
                     Date.now().toString()
                 );
-                proxyReq.setHeader(
-                    "x-api-version",
-                    "v1"
-                );
+                proxyReq.setHeader("x-api-version", "v1");
                 proxyReq.setHeader(
                     "x-client-type",
                     req.user ? "jwt" : "api-key"
@@ -110,7 +94,6 @@ function createProxy(service) {
                 );
 
                 bodyForwarder(proxyReq, req);
-
                 proxyLogger(req, service);
             },
 
@@ -131,27 +114,26 @@ function createProxy(service) {
 
                         res.status(proxyRes.statusCode).json({
                             success: true,
-                            gateway:
-                                "Production API Gateway",
+                            gateway: "Production API Gateway",
                             timestamp: Date.now(),
                             data,
                         });
-                    } catch (err) {
+                    } catch {
                         res.status(proxyRes.statusCode).send(body);
                     }
                 });
             },
 
             error: async (err, req, res) => {
-    await proxyError(
-        err,
-        req,
-        res,
-        breaker,
-        retryRequest,
-        config
-    );
-},
+                await proxyError(
+                    err,
+                    req,
+                    res,
+                    breaker,
+                    retryRequest,
+                    config
+                );
+            },
         },
     });
 }

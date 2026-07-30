@@ -1,10 +1,24 @@
-const users = [
-    { id: 1, name: "Alice" },
-    { id: 2, name: "Bob" }
-];
+const users = require("../data/users");
 
-const getUsers = (req, res) => {
-    res.json(users);
+exports.getUsers = (req, res) => {
+
+    const safeUsers = users.map(
+        ({ password, secret, internalId, ...user }) => user
+    );
+
+    res.json(safeUsers);
+
 };
 
-module.exports = { getUsers };
+exports.createUser = (req, res) => {
+
+    const user = {
+        id: users.length + 1,
+        ...req.body
+    };
+
+    users.push(user);
+
+    res.status(201).json(user);
+
+};

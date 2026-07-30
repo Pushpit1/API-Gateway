@@ -1,50 +1,42 @@
+require("dotenv").config({
+    path: process.env.DOTENV_CONFIG_PATH || ".env"
+});
 const express = require("express");
+const helmet = require("helmet");
+const cors = require("cors");
+const morgan = require("morgan");
+
+const client = require("./metrics/metrics");
+
+const userRoutes = require("./routes/users");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
+app.use(helmet());
+app.use(cors());
+app.use(morgan("dev"));
 app.use(express.json());
 
-let users = [
-    {
-        id: 1,
-        name: "Alice",
-        password: "alice123",
-        secret: "admin",
-        internalId: 101,
-    },
-    {
-        id: 2,
-        name: "Bob",
-        password: "bob123",
-        secret: "manager",
-        internalId: 102,
-    },
-];
-
-app.get("/users", (req, res) => {
-    res.json(users);
-});
-
-app.post("/users", (req, res) => {
-    const { name, email, age } = req.body;
-
-    const newUser = {
-        id: users.length + 1,
-        name,
-        email,
-        age,
-    };
-
-    users.push(newUser);
-
-    res.status(201).json({
-        success: true,
-        user: newUser,
+app.get("/health", (req, res) => {
+    res.json({
+        status: "UP",
+        service: process.env.SERVICE_NAME,
+        timestamp: new Date().toISOString()
     });
 });
+
+app.get("/metrics", async (req, res) => {
+    res.set("Content-Type", client.register.contentType);
+    res.end(await client.register.metrics());
+});
+
+app.use("/users", userRoutes);
+
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 4001;
 
 app.listen(PORT, () => {
-    console.log(`User Service running on port ${PORT}`);
+    console.log(`🚀 ${process.env.SERVICE_NAME} running on ${PORT}`);
 });
