@@ -12,12 +12,20 @@ services:
       - redis
       - product-service
     restart: unless-stopped
+  
 
   product-service:
     build: ./services/product-service
     container_name: product-service
     ports:
       - "5001:5001"
+    restart: unless-stopped
+    
+  user-service:
+    build: ./services/user-service
+    container_name: user-service
+    ports:
+      - "4001:4001"
     restart: unless-stopped
 
   redis:
@@ -26,6 +34,7 @@ services:
     ports:
       - "6379:6379"
     restart: unless-stopped
+
 
   nginx:
     image: nginx:alpine
