@@ -1,24 +1,30 @@
-const users = require("../data/users");
+const userRepository = require("../repositories/userRepository");
 
-exports.getUsers = (req, res) => {
-
-    const safeUsers = users.map(
-        ({ password, secret, internalId, ...user }) => user
-    );
-
-    res.json(safeUsers);
-
+exports.getUsers = async (req, res) => {
+    try {
+        const users = await userRepository.getAllUsers();
+        res.json(users);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch users"
+        });
+    }
 };
 
-exports.createUser = (req, res) => {
+exports.createUser = async (req, res) => {
+    try {
+        const { name, email } = req.body;
 
-    const user = {
-        id: users.length + 1,
-        ...req.body
-    };
+        const user = await userRepository.createUser(name, email);
 
-    users.push(user);
-
-    res.status(201).json(user);
-
+        res.status(201).json(user);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            success: false,
+            message: "Failed to create user"
+        });
+    }
 };
