@@ -1,3 +1,5 @@
+require("../tracing");
+
 require("dotenv").config();
 
 const validateEnv = require("./config/validateEnv");
@@ -45,13 +47,11 @@ const gracefulShutdown = (signal) => {
         process.exit(0);
     });
 
-    // Force shutdown after 10 seconds
     setTimeout(() => {
         console.error("❌ Graceful shutdown timed out. Force exiting.");
         process.exit(1);
     }, 10000);
 };
 
-// Listen for termination signals
 process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
