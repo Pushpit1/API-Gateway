@@ -48,11 +48,12 @@ const getProductById = async (req, res) => {
 
 const createProduct = async (req, res) => {
     try {
-        const { name, price } = req.body;
+        const { name, price, stock } = req.body;
 
         const product = await productRepository.createProduct(
             name,
-            price
+            price,
+            stock
         );
 
         res.status(201).json({
