@@ -1,2 +1,15 @@
-node_modules/
+node_modules
+
 .env
+
+coverage
+
+dist
+
+*.log
+
+.vscode
+
+.idea
+
+.DS_Store
