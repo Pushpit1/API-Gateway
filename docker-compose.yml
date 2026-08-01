@@ -7,9 +7,10 @@ services:
     env_file:
       - .env
     depends_on:
-      - redis
-      - product-service
-      - postgres
+     - redis
+     - postgres
+     - rabbitmq
+     - product-service
     restart: unless-stopped
 
   product-service:
@@ -19,6 +20,7 @@ services:
       - "5001:5001"
     depends_on:
       - postgres
+      - rabbitmq
     restart: unless-stopped
 
   user-service:
@@ -28,6 +30,7 @@ services:
       - "4001:4001"
     depends_on:
       - postgres
+      - rabbitmq
     restart: unless-stopped
 
   redis:
@@ -112,6 +115,20 @@ services:
       - ./flyway/sql:/flyway/sql
 
     restart: "no"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+    restart: unless-stopped
 
 volumes:
   loki-data:

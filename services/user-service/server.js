@@ -1,3 +1,4 @@
+const { connectRabbitMQ } = require("./messaging/rabbitmq");
 require("./tracing");
 require("dotenv").config({
     path: process.env.DOTENV_CONFIG_PATH || ".env"
@@ -37,7 +38,10 @@ app.use("/users", userRoutes);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 4001;
+(async () => {
+    await connectRabbitMQ();
 
-app.listen(PORT, () => {
-    console.log(`🚀 ${process.env.SERVICE_NAME} running on ${PORT}`);
-});
+    app.listen(PORT, () => {
+        console.log(`🚀 ${process.env.SERVICE_NAME} running on ${PORT}`);
+    });
+})();
