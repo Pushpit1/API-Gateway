@@ -1,11 +1,13 @@
 const userRepository = require("../repositories/userRepository");
-const { publishUserCreated } = require("../messaging/publisher");
 
 exports.getUsers = async (req, res) => {
     try {
-        const users = await userRepository.getUsers();
+        const users = await userRepository.getAllUsers();
 
-        res.json(users);
+        res.json({
+            success: true,
+            users,
+        });
     } catch (err) {
         console.error(err);
 
@@ -17,23 +19,9 @@ exports.getUsers = async (req, res) => {
 };
 
 exports.createUser = async (req, res) => {
-    try {
-        const { name, email } = req.body;
-
-        const user = await userRepository.createUser(
-            name,
-            email
-        );
-
-        await publishUserCreated(user);
-
-        res.status(201).json(user);
-    } catch (err) {
-        console.error(err);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to create user",
-        });
-    }
+    return res.status(400).json({
+        success: false,
+        message:
+            "User creation has moved to POST /auth/register",
+    });
 };
