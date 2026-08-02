@@ -1,17 +1,60 @@
 const swaggerJsdoc = require("swagger-jsdoc");
 
+const schemas = require("./schemas");
+
+const auth = require("./auth");
+const users = require("./users");
+const products = require("./products");
+const monitoring = require("./monitoring");
+const internal = require("./internal");
+
 const options = {
     definition: {
         openapi: "3.0.0",
+
         info: {
             title: "Production API Gateway",
             version: "1.0.0",
-            description: "Production Inspired API Gateway",
+            description:
+                "Production Inspired API Gateway built with Express.js supporting JWT Authentication, API Keys, Rate Limiting, Load Balancing, Reverse Proxy, Redis Caching, RabbitMQ Messaging, Prometheus Metrics, Jaeger Tracing and Docker.",
+
+            contact: {
+                name: "Pushpit",
+                email: "pushpit@example.com",
+            },
+
+            license: {
+                name: "MIT",
+            },
         },
 
         servers: [
             {
                 url: "http://localhost:3000/api/v1",
+                description: "Local Development",
+            },
+        ],
+
+        tags: [
+            {
+                name: "Authentication",
+                description: "Authentication APIs",
+            },
+            {
+                name: "Users",
+                description: "User Management APIs",
+            },
+            {
+                name: "Products",
+                description: "Product APIs",
+            },
+            {
+                name: "Monitoring",
+                description: "Health & Metrics",
+            },
+            {
+                name: "Internal",
+                description: "Internal APIs",
             },
         ],
 
@@ -22,27 +65,15 @@ const options = {
                     scheme: "bearer",
                     bearerFormat: "JWT",
                 },
-            },
 
-            schemas: {
-                User: {
-                    type: "object",
-                    properties: {
-                        id: {
-                            type: "integer",
-                        },
-                        name: {
-                            type: "string",
-                        },
-                        email: {
-                            type: "string",
-                        },
-                        age: {
-                            type: "integer",
-                        },
-                    },
+                apiKeyAuth: {
+                    type: "apiKey",
+                    in: "header",
+                    name: "x-api-key",
                 },
             },
+
+            schemas,
         },
 
         security: [
@@ -52,69 +83,11 @@ const options = {
         ],
 
         paths: {
-            "/users": {
-                get: {
-                    summary: "Get all users",
-
-                    security: [
-                        {
-                            bearerAuth: [],
-                        },
-                    ],
-
-                    responses: {
-                        200: {
-                            description: "Users fetched successfully",
-                        },
-                    },
-                },
-
-                post: {
-                    summary: "Create user",
-
-                    security: [
-                        {
-                            bearerAuth: [],
-                        },
-                    ],
-
-                    requestBody: {
-                        required: true,
-
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    $ref: "#/components/schemas/User",
-                                },
-                            },
-                        },
-                    },
-
-                    responses: {
-                        201: {
-                            description: "User created",
-                        },
-                    },
-                },
-            },
-
-            "/products": {
-                get: {
-                    summary: "Get all products",
-
-                    security: [
-                        {
-                            bearerAuth: [],
-                        },
-                    ],
-
-                    responses: {
-                        200: {
-                            description: "Products fetched successfully",
-                        },
-                    },
-                },
-            },
+            ...auth,
+            ...users,
+            ...products,
+            ...monitoring,
+            ...internal,
         },
     },
 

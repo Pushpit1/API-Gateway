@@ -1,6 +1,6 @@
 # 🚀 Production-Inspired API Gateway
 
-A production-inspired microservices platform demonstrating modern backend engineering practices using an API Gateway, event-driven architecture, distributed tracing, centralized logging, caching, and containerized deployment.
+A production-inspired microservices platform built with an API Gateway, JWT authentication, asynchronous messaging, distributed tracing, caching, observability, and Docker-based deployment.
 
 ![Node.js](https://img.shields.io/badge/Node.js-20-green)
 ![Express](https://img.shields.io/badge/Express-5-black)
@@ -19,28 +19,81 @@ A production-inspired microservices platform demonstrating modern backend engine
 
 ---
 
-## API Documentation
+## Swagger API Documentation
 
-![Swagger](screenshots/01-swagger.png)
-
----
-
-## RabbitMQ
-
-![RabbitMQ](screenshots/rabbitmq-dashboard.png)
+![Swagger](screenshots/homepage-swagger.png)
 
 ---
 
-## Distributed Tracing
+## User Registration
 
-![Jaeger](screenshots/jaeger-trace.png)
+![Register](screenshots/register.png)
 
 ---
 
-## Monitoring Dashboard
+## User Login
 
-![Grafana](screenshots/grafana-dashboard.png)
+![Login](screenshots/login.png)
 
+---
+
+## Get Users
+
+![Users](screenshots/get-user.png)
+
+---
+
+## Get Products
+
+![Products](screenshots/get-product.png)
+
+---
+
+## Health Endpoint
+
+![Health](screenshots/health.png)
+
+---
+
+## Metrics Endpoint
+
+![Metrics](screenshots/metrics.png)
+
+---
+
+## Docker Desktop
+
+![Docker Desktop](screenshots/docker-desktop.png)
+
+---
+
+## Running Containers
+
+![Docker PS](screenshots/docker-ps.png)
+
+---
+
+## RabbitMQ Dashboard
+
+![RabbitMQ](screenshots/rabbitmq.png)
+
+---
+
+## Distributed Tracing (Jaeger)
+
+![Jaeger](screenshots/jaeger.png)
+
+---
+
+## Request Flow
+
+![Request Flow](screenshots/request-flow.png)
+
+---
+
+## Event Flow
+
+![Event Flow](screenshots/event-flow.png)
 
 ## ✨ Highlights
 
@@ -97,6 +150,21 @@ The platform follows an API Gateway architecture where all client requests pass 
 > **Design Goal:** Keep services loosely coupled while providing centralized routing, observability, and reliable asynchronous communication.
 
 ---
+# 🛠 Tech Stack
+
+| Category | Technologies |
+|-----------|--------------|
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| Messaging | RabbitMQ |
+| Cache | Redis |
+| API Gateway | Express Reverse Proxy |
+| Authentication | JWT, RBAC, API Keys |
+| Documentation | Swagger / OpenAPI |
+| Monitoring | Prometheus, Jaeger, OpenTelemetry |
+| Logging | Loki, Promtail |
+| Deployment | Docker, Docker Compose, Nginx |
+
 
 # ✨ Key Features
 
@@ -303,10 +371,10 @@ docker compose down -v
 
 | Endpoint | Purpose |
 |----------|---------|
-| `/health` | Service health check |
-| `/metrics` | Application metrics |
-| `/metrics/prometheus` | Prometheus metrics |
-| `/docs` | Swagger API documentation |
+| `/api/v1/health` | Service health check |
+| `/api/v1/metrics` | Gateway metrics |
+| `/api/v1/metrics/prometheus` | Prometheus metrics |
+| `/docs` | Swagger documentation |
 
 ---
 
@@ -329,16 +397,18 @@ These components provide visibility into request flow, application performance, 
 
 # 🚀 Future Improvements
 
-Potential enhancements include:
-
 - Kubernetes deployment
-- CI/CD pipeline with GitHub Actions
-- Circuit Breaker pattern
+- GitHub Actions CI/CD pipeline
+- Horizontal autoscaling
+- Service discovery using Consul
+- Refresh & Access Token authentication
 - Distributed configuration management
-- Service discovery improvements
-- Refresh token authentication
-- Horizontal scaling
-- Integration testing pipeline
+- API versioning strategy
+- End-to-end integration testing
 
 ---
+
+# 📄 License
+
+This project is licensed under the MIT License.
 
