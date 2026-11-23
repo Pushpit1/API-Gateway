@@ -25,10 +25,13 @@ jobs:
           node-version: "20"
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Verify Installation
-        run: npm ls
+      - name: Build Frontend Dashboard
+        run: npm run build
+
+      - name: Run Automated Tests
+        run: npm test
 
       - name: Build Docker Image
         run: docker build -t api-gateway .
