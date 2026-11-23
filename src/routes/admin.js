@@ -354,8 +354,18 @@ router.post("/playground", async (req, res) => {
     const { method = "GET", path = "/api/v1/health", headers = {}, body } = req.body;
 
     const startTime = Date.now();
-    const port = req.socket.localPort || process.env.PORT || 3000;
-    const host = "127.0.0.1";
+    const isVercel = Boolean(process.env.VERCEL || req.headers["x-vercel-id"]);
+    const isHttps = isVercel || req.headers["x-forwarded-proto"] === "https";
+    const clientHttp = isHttps ? require("https") : http;
+
+    let targetHost = "127.0.0.1";
+    let targetPort = req.socket.localPort || process.env.PORT || 3000;
+
+    if (isVercel && req.headers.host) {
+        const hostParts = req.headers.host.split(":");
+        targetHost = hostParts[0];
+        targetPort = hostParts[1] ? Number(hostParts[1]) : 443;
+    }
 
     let cleanPath = path;
     if (!cleanPath.startsWith("/")) {
@@ -379,15 +389,15 @@ router.post("/playground", async (req, res) => {
     }
 
     const options = {
-        hostname: host,
-        port: Number(port),
+        hostname: targetHost,
+        port: Number(targetPort),
         path: cleanPath,
         method: method.toUpperCase(),
         headers: reqHeaders,
         timeout: 10000,
     };
 
-    const clientReq = http.request(options, (clientRes) => {
+    const clientReq = clientHttp.request(options, (clientRes) => {
         let responseData = "";
 
         clientRes.on("data", (chunk) => {
