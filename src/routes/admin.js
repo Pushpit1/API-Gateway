@@ -379,6 +379,10 @@ router.post("/playground", async (req, res) => {
         ...headers,
     };
 
+    if (req.headers["x-vercel-protection-bypass"] && !reqHeaders["x-vercel-protection-bypass"]) {
+        reqHeaders["x-vercel-protection-bypass"] = req.headers["x-vercel-protection-bypass"];
+    }
+
     let serializedBody = null;
     if (body && ["POST", "PUT", "PATCH", "DELETE"].includes(method.toUpperCase())) {
         serializedBody = typeof body === "string" ? body : JSON.stringify(body);
