@@ -3,12 +3,15 @@
   "version": "1.0.0",
   "description": "Production-grade API Gateway with Dynamic Routing, Circuit Breaker, Rate Limiter, Telemetry, and Developer Control Plane Dashboard",
   "main": "src/server.js",
+  "workspaces": [
+    "frontend"
+  ],
   "scripts": {
     "start": "node src/server.js",
     "dev": "node src/server.js",
     "test": "node --test tests/**/*.test.js",
-    "build": "npm install --prefix frontend && npm run build --prefix frontend",
-    "build:frontend": "npm install --prefix frontend && npm run build --prefix frontend",
+    "build": "npm --prefix frontend install --include=dev && npm --prefix frontend run build",
+    "build:frontend": "npm --prefix frontend install --include=dev && npm --prefix frontend run build",
     "dev:frontend": "cd frontend && npm run dev"
   },
   "keywords": [
@@ -44,6 +47,8 @@
     "rate-limit-redis": "^6.0.0",
     "redis": "^6.1.0",
     "swagger-jsdoc": "^6.3.0",
-    "swagger-ui-express": "^5.0.1"
+    "swagger-ui-express": "^5.0.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
   }
 }
