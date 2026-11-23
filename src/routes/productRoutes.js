@@ -2,7 +2,7 @@ const express = require("express");
 
 const router = express.Router();
 
-const controller = require("../controllers/productController");
+const controller = require("../controllers/productsController");
 const validateProduct = require("../middleware/validateProduct");
 
 router.get("/", controller.getProducts);

@@ -1,45 +1,21 @@
-const metrics = require("../metrics/metricsStore");
+const metricsStore = require("../metrics/metricsStore");
 
 const metricsMiddleware = (req, res, next) => {
     const start = Date.now();
+    const route = req.baseUrl ? `${req.baseUrl}${req.path}` : req.path;
+    const method = req.method;
+    const reqId = req.id || req.reqid || "-";
+    const ip = req.ip || req.socket.remoteAddress || "127.0.0.1";
 
-    // Capture the route once
-    const route = req.path;
-
-    metrics.totalRequests++;
-
-    if (!metrics.routes[route]) {
-        metrics.routes[route] = {
-            count: 0,
-            totalTime: 0,
-        };
-    }
-
-    metrics.routes[route].count++;
+    // Determine service name from route
+    let service = "gateway";
+    if (route.includes("/users")) service = "users";
+    else if (route.includes("/products")) service = "products";
+    else if (route.includes("/auth")) service = "auth";
 
     res.on("finish", () => {
         const duration = Date.now() - start;
-
-        metrics.totalResponseTime += duration;
-
-        metrics.routes[route].totalTime += duration;
-
-        metrics.statusCodes[res.statusCode] =
-            (metrics.statusCodes[res.statusCode] || 0) + 1;
-
-        if (duration > 500) {
-            metrics.slowRequests.push({
-                method: req.method,
-                path: route,
-                duration,
-                timestamp: new Date().toISOString(),
-            });
-        }
-
-
-        console.log(
-            `[Metrics] ${req.method} ${route} - ${duration}ms`
-        );
+        metricsStore.recordRequest(method, route, res.statusCode, duration, reqId, ip, service);
     });
 
     next();

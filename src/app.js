@@ -1,54 +1,113 @@
+require("dotenv").config();
+const path = require("path");
+const fs = require("fs");
 const express = require("express");
 const helmet = require("helmet");
+const cors = require("cors");
+const compression = require("compression");
+const swaggerUi = require("swagger-ui-express");
+
+const corsConfig = require("./config/cors");
 const notFound = require("./middleware/notFound");
-const logger = require("./middleware/logger");
 const requestId = require("./middleware/requestId");
 const errorHandler = require("./middleware/errorHandler");
 const limiter = require("./middleware/rateLimiter");
-const routes = require("./routes");
-const cors = require("cors");
-const corsConfig = require("./config/cors");
-const compression = require("compression");
-const app = express();
-const swaggerUi = require("swagger-ui-express");
-const swaggerSpec = require("./docs/swagger");
-const metricsMiddleware = require("./middleware/metricsMiddleware");
-const metricsRoutes = require("./routes/metricsRoutes");
-const responseHandler = require("./middleware/responseHandler");
-const healthRoutes = require("./routes/health");
 const structuredLogger = require("./middleware/structuredLogger");
-const {
-    prometheusMiddleware,
-} = require("./middleware/prometheusMiddleware");
+const metricsMiddleware = require("./middleware/metricsMiddleware");
+const { prometheusMiddleware } = require("./middleware/prometheusMiddleware");
+const responseHandler = require("./middleware/responseHandler");
+const swaggerSpec = require("./docs/swagger");
+const routes = require("./routes");
 
-const prometheusRoutes = require("./routes/prometheusRoutes");
-app.use(express.json());
+const app = express();
 
-app.use(helmet());
+// Trust reverse proxies
+app.set("trust proxy", 1);
+
+// Security & compression
+app.use(
+    helmet({
+        contentSecurityPolicy: false,
+        crossOriginEmbedderPolicy: false,
+    })
+);
 app.use(cors(corsConfig));
 app.use(compression());
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-app.use(limiter);
-
+// Correlation ID & Observation
 app.use(requestId);
 app.use(structuredLogger);
-app.use(logger);
 app.use(metricsMiddleware);
 app.use(prometheusMiddleware);
-
 app.use(responseHandler);
 
+// Rate limiter
+app.use(limiter);
+
+// Swagger UI Documentation
 app.use(
     "/docs",
     swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec)
-); 
+    swaggerUi.setup(swaggerSpec, {
+        customSiteTitle: "API Gateway Documentation",
+    })
+);
+app.get("/api-docs", (req, res) => res.redirect("/docs"));
 
+// Standard Top-Level Probes & Prometheus Metrics
+app.get(["/health", "/ready", "/live"], (req, res) => {
+    res.json({
+        status: "UP",
+        service: "API Gateway",
+        version: "1.0.0",
+        uptime: Number(process.uptime().toFixed(2)),
+        timestamp: new Date().toISOString(),
+    });
+});
+app.get("/metrics", require("./controllers/prometheusController").getPrometheusMetrics);
 
+// Mount API Routes
 app.use("/api", routes);
 
+// Serve Frontend Dashboard Assets if built
+const frontendDistPath = path.join(__dirname, "../frontend/dist");
+if (fs.existsSync(frontendDistPath)) {
+    app.use(express.static(frontendDistPath, { index: false }));
+
+    // For SPA routes visited via browser, serve index.html
+    app.get(["/dashboard", "/dashboard/*", "/playground", "/services", "/routes", "/logs", "/analytics", "/security", "/settings"], (req, res) => {
+        res.sendFile(path.join(frontendDistPath, "index.html"));
+    });
+}
+
+// Root endpoint: returns JSON for API consumers, or serves dashboard if browser requests HTML
+app.get("/", (req, res) => {
+    const acceptHeader = req.headers.accept || "";
+    const prefersHtml = acceptHeader.includes("text/html") && !acceptHeader.includes("application/json");
+
+    if (prefersHtml && fs.existsSync(path.join(frontendDistPath, "index.html"))) {
+        return res.sendFile(path.join(frontendDistPath, "index.html"));
+    }
+
+    res.json({
+        service: "Production API Gateway",
+        status: "RUNNING",
+        version: "1.0.0",
+        dashboard: "/dashboard",
+        documentation: "/docs",
+        api: "/api/v1",
+        registry: "/api/registry",
+        health: "/api/v1/health",
+        metrics: "/api/v1/metrics",
+    });
+});
+
+// 404 Catch-all
 app.use(notFound);
 
+// Centralized Error Handler
 app.use(errorHandler);
 
 module.exports = app;

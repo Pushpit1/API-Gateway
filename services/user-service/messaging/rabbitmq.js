@@ -5,9 +5,8 @@ let channel;
 
 async function connectRabbitMQ() {
     try {
-        connection = await amqp.connect(
-            "amqp://guest:guest@rabbitmq:5672"
-        );
+        const rabbitUrl = process.env.RABBITMQ_URL || `amqp://${process.env.RABBITMQ_USER || "guest"}:${process.env.RABBITMQ_PASSWORD || "guest"}@${process.env.RABBITMQ_HOST || "rabbitmq"}:5672`;
+        connection = await amqp.connect(rabbitUrl);
 
         channel = await connection.createChannel();
 
@@ -15,7 +14,7 @@ async function connectRabbitMQ() {
 
         return channel;
     } catch (err) {
-        console.error("❌ RabbitMQ Connection Failed", err);
+        console.warn("⚠️ RabbitMQ Connection Failed (continuing with degraded messaging):", err.message);
     }
 }
 

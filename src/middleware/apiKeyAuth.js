@@ -1,4 +1,4 @@
-const apiKeys = require("../config/apiKeys");
+const apiKeyService = require("../services/apiKeyService");
 
 module.exports = (req, res, next) => {
     const apiKey = req.header("x-api-key");
@@ -10,22 +10,23 @@ module.exports = (req, res, next) => {
         });
     }
 
-    const client = apiKeys.find((item) => item.key === apiKey);
+    const keyRecord = apiKeyService.find(apiKey);
 
-    if (!client) {
+    if (!keyRecord) {
         return res.status(401).json({
             success: false,
             message: "Invalid API key",
         });
     }
 
-    if (!client.active) {
+    if (!keyRecord.active) {
         return res.status(403).json({
             success: false,
             message: "API key has been revoked",
         });
     }
 
+    const client = apiKeyService.validate(apiKey);
     req.apiClient = client;
 
     next();

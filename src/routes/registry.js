@@ -3,6 +3,15 @@ const router = express.Router();
 
 const registry = require("../registry/serviceRegistry");
 
+// List all registered services
+router.get("/", (req, res) => {
+    res.json({
+        success: true,
+        summary: registry.getSummary(),
+        services: registry.getAllServices(),
+    });
+});
+
 // Register
 router.post("/register", (req, res) => {
     const { service, url } = req.body;
@@ -14,13 +23,19 @@ router.post("/register", (req, res) => {
         });
     }
 
-    registry.register(service, url);
-
-    res.json({
-        success: true,
-        message: "Service registered successfully",
-        instances: registry.getInstances(service),
-    });
+    try {
+        const instances = registry.register(service, url);
+        res.json({
+            success: true,
+            message: `Service '${service}' registered successfully`,
+            instances,
+        });
+    } catch (err) {
+        res.status(400).json({
+            success: false,
+            message: err.message,
+        });
+    }
 });
 
 // Deregister

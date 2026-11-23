@@ -1,12 +1,10 @@
 module.exports = (req, res, next) => {
-
     const start = Date.now();
 
     res.on("finish", () => {
-
         const log = {
             timestamp: new Date().toISOString(),
-            requestId: req.reqid,
+            requestId: req.id || req.reqid,
             method: req.method,
             path: req.originalUrl,
             status: res.statusCode,
@@ -14,7 +12,10 @@ module.exports = (req, res, next) => {
             ip: req.ip,
         };
 
-        console.log(JSON.stringify(log));
+        // Avoid logging full payload or headers that might contain tokens
+        if (process.env.LOG_LEVEL === "debug" || process.env.NODE_ENV !== "test") {
+            console.log(JSON.stringify(log));
+        }
     });
 
     next();

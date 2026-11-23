@@ -1,22 +1,33 @@
 const errorHandler = (err, req, res, next) => {
+    const isProduction = process.env.NODE_ENV === "production";
+    const status = err.status || err.statusCode || 500;
+    const reqId = req.id || req.reqid || "-";
 
     const log = {
         timestamp: new Date().toISOString(),
         level: "ERROR",
-        requestId: req.reqid,
+        requestId: reqId,
         method: req.method,
         path: req.originalUrl,
-        status: err.status || 500,
+        status,
         message: err.message,
-        stack: err.stack,
+        stack: isProduction ? undefined : err.stack,
         ip: req.ip,
     };
 
-    console.error(JSON.stringify(log));
+    if (process.env.NODE_ENV !== "test") {
+        console.error(JSON.stringify(log));
+    }
 
-    res.status(err.status || 500).json({
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    res.status(status).json({
         success: false,
-        message: err.message || "Internal Server Error",
+        message: isProduction && status === 500 ? "Internal Server Error" : err.message || "Internal Server Error",
+        statusCode: status,
+        requestId: reqId,
     });
 };
 

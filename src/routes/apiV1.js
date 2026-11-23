@@ -4,6 +4,8 @@ const router = express.Router();
 const healthRoutes = require("./health");
 const metricsRoutes = require("./metricsRoutes");
 const prometheusRoutes = require("./prometheusRoutes");
+const adminRoutes = require("./admin");
+const internalRoutes = require("./internal");
 const cache = require("../cache/cacheMiddleware");
 const services = require("../config/services");
 const createProxy = require("../proxy/createProxy");
@@ -13,11 +15,15 @@ const authorize = require("../middleware/authorize");
 const apiKeyAuth = require("../middleware/apiKeyAuth");
 
 // =======================
+// Admin & Management APIs (Powers Developer Dashboard)
+// =======================
+router.use("/admin", adminRoutes);
+
+// =======================
 // Authentication
 // =======================
 // Login/Register should NOT require JWT.
 // They are proxied directly to the User Service.
-
 router.use(
     "/auth",
     createProxy(services.auth)
@@ -26,7 +32,6 @@ router.use(
 // =======================
 // JWT Protected Routes
 // =======================
-
 router.use(
     "/users",
     authenticate,
@@ -43,27 +48,20 @@ router.use(
 );
 
 // =======================
-// API Key Protected Route
+// API Key Protected Routes
 // =======================
-
 router.use(
     "/partner/users",
     apiKeyAuth,
     createProxy(services.users)
 );
 
-// =======================
-// Internal Test Route
-// =======================
+router.use("/internal", internalRoutes);
 
-router.get("/internal", apiKeyAuth, (req, res) => {
-    res.json({
-        success: true,
-        message: "Internal API accessed successfully",
-    });
-});
-
-router.use("/health", healthRoutes); 
+// =======================
+// Monitoring & Observability
+// =======================
+router.use("/health", healthRoutes);
 router.use("/metrics", metricsRoutes);
 router.use("/metrics/prometheus", prometheusRoutes);
 

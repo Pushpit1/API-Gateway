@@ -1,57 +1,31 @@
-const metrics = require("../metrics/metricsStore");
+const metricsStore = require("../metrics/metricsStore");
 
 const getMetrics = () => {
+    return metricsStore.getSummary();
+};
 
-    const averageResponseTime =
-        metrics.totalRequests === 0
-            ? 0
-            : Number(
-                (
-                    metrics.totalResponseTime /
-                    metrics.totalRequests
-                ).toFixed(2)
-            );
+const getRecentLogs = (limit = 50, filters = {}) => {
+    let logs = [...metricsStore.recentLogs];
 
-    const routes = {};
-
-    for (const route in metrics.routes) {
-
-        const data = metrics.routes[route];
-
-        routes[route] = {
-
-            count: data.count,
-
-            totalTime: data.totalTime,
-
-            averageTime:
-                data.count === 0
-                    ? 0
-                    : Number(
-                        (
-                            data.totalTime /
-                            data.count
-                        ).toFixed(2)
-                    ),
-        };
+    if (filters.method) {
+        logs = logs.filter((l) => l.method.toLowerCase() === filters.method.toLowerCase());
+    }
+    if (filters.status) {
+        const s = Number(filters.status);
+        if (s >= 100 && s < 600) {
+            logs = logs.filter((l) => Math.floor(l.statusCode / 100) === Math.floor(s / 100));
+        }
+    }
+    if (filters.search) {
+        const q = filters.search.toLowerCase();
+        logs = logs.filter((l) => l.path.toLowerCase().includes(q) || (l.id && l.id.toLowerCase().includes(q)));
     }
 
-    return {
-
-        totalRequests: metrics.totalRequests,
-
-        totalResponseTime: metrics.totalResponseTime,
-
-        averageResponseTime,
-
-        statusCodes: metrics.statusCodes,
-
-        routes,
-
-        slowRequests: metrics.slowRequests,
-    };
+    return logs.slice(0, Number(limit) || 50);
 };
 
 module.exports = {
     getMetrics,
+    getRecentLogs,
+    metricsStore,
 };

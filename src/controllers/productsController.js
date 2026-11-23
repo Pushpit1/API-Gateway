@@ -1,4 +1,4 @@
-const { v4: uuid } = require("uuid");
+const { randomUUID: uuid } = require("crypto");
 const products = require("../data/products");
 
 exports.getProducts = (req, res) => {
@@ -12,6 +12,7 @@ exports.getProduct = (req, res) => {
 
     if (!product) {
         return res.status(404).json({
+            success: false,
             message: "Product not found"
         });
     }
@@ -20,7 +21,6 @@ exports.getProduct = (req, res) => {
 };
 
 exports.createProduct = (req, res) => {
-
     const product = {
         id: uuid(),
         ...req.body
@@ -32,13 +32,13 @@ exports.createProduct = (req, res) => {
 };
 
 exports.updateProduct = (req, res) => {
-
     const index = products.findIndex(
         p => p.id === req.params.id
     );
 
     if (index === -1) {
         return res.status(404).json({
+            success: false,
             message: "Product not found"
         });
     }
@@ -52,13 +52,13 @@ exports.updateProduct = (req, res) => {
 };
 
 exports.deleteProduct = (req, res) => {
-
     const index = products.findIndex(
         p => p.id === req.params.id
     );
 
     if (index === -1) {
         return res.status(404).json({
+            success: false,
             message: "Product not found"
         });
     }
@@ -66,6 +66,7 @@ exports.deleteProduct = (req, res) => {
     products.splice(index, 1);
 
     res.json({
+        success: true,
         message: "Product deleted"
     });
 };
