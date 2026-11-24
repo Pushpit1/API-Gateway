@@ -72,13 +72,18 @@ app.get("/metrics", require("./controllers/prometheusController").getPrometheusM
 app.use("/api", routes);
 
 // Serve Frontend Dashboard Assets if built
+const publicDistPath = path.join(__dirname, "../public");
 const frontendDistPath = path.join(__dirname, "../frontend/dist");
-if (fs.existsSync(frontendDistPath)) {
-    app.use(express.static(frontendDistPath, { index: false }));
+const staticPath = fs.existsSync(publicDistPath)
+    ? publicDistPath
+    : (fs.existsSync(frontendDistPath) ? frontendDistPath : null);
+
+if (staticPath) {
+    app.use(express.static(staticPath, { index: false }));
 
     // For SPA routes visited via browser, serve index.html
     app.get(["/dashboard", "/dashboard/*", "/playground", "/services", "/routes", "/logs", "/analytics", "/security", "/settings"], (req, res) => {
-        res.sendFile(path.join(frontendDistPath, "index.html"));
+        res.sendFile(path.join(staticPath, "index.html"));
     });
 }
 
@@ -87,8 +92,8 @@ app.get("/", (req, res) => {
     const acceptHeader = req.headers.accept || "";
     const prefersHtml = acceptHeader.includes("text/html") && !acceptHeader.includes("application/json");
 
-    if (prefersHtml && fs.existsSync(path.join(frontendDistPath, "index.html"))) {
-        return res.sendFile(path.join(frontendDistPath, "index.html"));
+    if (prefersHtml && staticPath && fs.existsSync(path.join(staticPath, "index.html"))) {
+        return res.sendFile(path.join(staticPath, "index.html"));
     }
 
     res.json({

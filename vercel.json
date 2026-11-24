@@ -4,10 +4,26 @@
     "api/index.js": {
       "memory": 1024,
       "maxDuration": 15,
-      "includeFiles": "frontend/dist/**"
+      "includeFiles": "public/**"
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.js" }
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/health", "destination": "/api/index.js" },
+    { "source": "/ready", "destination": "/api/index.js" },
+    { "source": "/live", "destination": "/api/index.js" },
+    { "source": "/metrics", "destination": "/api/index.js" },
+    { "source": "/docs", "destination": "/api/index.js" },
+    { "source": "/docs/(.*)", "destination": "/api/index.js" },
+    { "source": "/api-docs", "destination": "/api/index.js" },
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/dashboard/(.*)", "destination": "/index.html" },
+    { "source": "/playground", "destination": "/index.html" },
+    { "source": "/services", "destination": "/index.html" },
+    { "source": "/routes", "destination": "/index.html" },
+    { "source": "/analytics", "destination": "/index.html" },
+    { "source": "/logs", "destination": "/index.html" },
+    { "source": "/security", "destination": "/index.html" },
+    { "source": "/settings", "destination": "/index.html" }
   ]
 }
