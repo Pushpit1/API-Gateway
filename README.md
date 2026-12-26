@@ -4,7 +4,7 @@ A permitted adaptation of a Node.js microservices gateway, with a new interactiv
 
 ## Public website
 
-Live demo: https://api-gateway-omika.vercel.app/
+Live demo: https://console-bkw4q4f94-pushpits-projects-cb6e0128.vercel.app/
 
 The web console models a gateway using fictional services and fixtures, including route selection, role checks, rate limits, a product cache, a circuit breaker and message retry/dead-letter behavior. It does not send real requests, accept tokens, or host the original microservices. Metrics represent the current simulated session only.
 
