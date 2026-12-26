@@ -43,9 +43,11 @@ app.use(
     swaggerUi.serve,
     swaggerUi.setup(swaggerSpec)
 ); 
-
+app.use("/metrics", metricsRoutes);
+app.use("/metrics/prometheus", prometheusRoutes);
 
 app.use("/api", routes);
+app.use("/health", healthRoutes);
 
 app.use(notFound);
 

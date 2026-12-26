@@ -1,17 +1,4 @@
-module.exports = [
-    {
-        key: "abc123",
-        name: "Internal Dashboard",
-        active: true,
-    },
-    {
-        key: "partner456",
-        name: "Partner Service",
-        active: true,
-    },
-    {
-        key: "internal789",
-        name: "Testing Client",
-        active: false,
-    },
-];
+// Keys are configured locally; none are shipped or active by default.
+module.exports = (process.env.GATEWAY_PARTNER_API_KEYS || "")
+  .split(",").map(key => key.trim()).filter(key => key.length >= 24)
+  .map((key, index) => ({ key, name: `Partner ${index + 1}`, active: true }));

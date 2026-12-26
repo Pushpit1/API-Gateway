@@ -3,108 +3,59 @@ services:
     build: .
     container_name: api-gateway
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     env_file:
       - .env
     depends_on:
-      - redis
-      - postgres
-      - rabbitmq
-      - product-service
-    restart: unless-stopped
-
-  user-service:
-    build: ./services/user-service
-    container_name: user-service
-    ports:
-      - "4001:4001"
-
-    env_file:
-      - ./services/user-service/.env
-
-    depends_on:
-      - postgres
-      - rabbitmq
-
+     - redis
+     - postgres
+     - rabbitmq
+     - product-service
     restart: unless-stopped
 
   product-service:
     build: ./services/product-service
     container_name: product-service
     ports:
-      - "5001:5001"
-
-    env_file:
-      - ./services/product-service/.env
-
+      - "127.0.0.1:5001:5001"
     depends_on:
       - postgres
       - rabbitmq
+    restart: unless-stopped
 
+  user-service:
+    build: ./services/user-service
+    container_name: user-service
+    ports:
+      - "127.0.0.1:4001:4001"
+    depends_on:
+      - postgres
+      - rabbitmq
     restart: unless-stopped
 
   redis:
     image: redis:7-alpine
     container_name: redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     restart: unless-stopped
 
   nginx:
     image: nginx:alpine
     container_name: nginx
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
       - api-gateway
     restart: unless-stopped
 
-  postgres:
-    image: postgres:16-alpine
-    container_name: postgres
-    environment:
-      POSTGRES_DB: api_gateway
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
-    restart: unless-stopped
-
-  flyway:
-    image: flyway/flyway:10
-    container_name: flyway
-    depends_on:
-      - postgres
-    command:
-      - -url=jdbc:postgresql://postgres:5432/api_gateway
-      - -user=postgres
-      - -password=postgres
-      - migrate
-    volumes:
-      - ./flyway/sql:/flyway/sql
-    restart: "no"
-
-  rabbitmq:
-    image: rabbitmq:3-management
-    container_name: rabbitmq
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
-    restart: unless-stopped
-
   loki:
     image: grafana/loki:3.0.0
     container_name: loki
     ports:
-      - "3100:3100"
+      - "127.0.0.1:3100:3100"
     command: -config.file=/etc/loki/loki-config.yml
     volumes:
       - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml
@@ -127,11 +78,57 @@ services:
     image: jaegertracing/all-in-one:1.58
     container_name: jaeger
     ports:
-      - "16686:16686"
-      - "4317:4317"
-      - "4318:4318"
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: api_gateway
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  flyway:
+    image: flyway/flyway:10
+
+    container_name: flyway
+
+    depends_on:
+      - postgres
+
+    command:
+      - -url=jdbc:postgresql://postgres:5432/api_gateway
+      - -user=postgres
+      - -password=postgres
+      - migrate
+
+    volumes:
+      - ./flyway/sql:/flyway/sql
+
+    restart: "no"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
     restart: unless-stopped
 
 volumes:
-  postgres-data:
   loki-data:
+  postgres-data:

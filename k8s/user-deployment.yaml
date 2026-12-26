@@ -19,8 +19,8 @@ spec:
     spec:
       containers:
         - name: user-service
-          image: pushpit01/user-service:latest
-          imagePullPolicy: Always
+          image: local/user-service:dev
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 4001

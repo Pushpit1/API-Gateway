@@ -1,59 +1,138 @@
 const { createProxyMiddleware } = require("http-proxy-middleware");
+
+const CircuitBreaker = require("../utils/circuitBreaker");
+const LoadBalancer = require("../utils/loadBalancer");
+
+const retryRequest = require("../utils/retryRequest");
+const config = require("../config");
+
 const bodyForwarder = require("./bodyForwarder");
+const proxyLogger = require("./proxyLogger");
+const proxyError = require("./proxyError");
+const transformRules = require("../config/transformRules");
+
+const breakers = {};
+const balancers = {};
+
+function sanitize(data) {
+    if (Array.isArray(data)) {
+        return data.map(sanitize);
+    }
+
+    if (data && typeof data === "object") {
+        const obj = { ...data };
+
+        transformRules.removeFields.forEach((field) => {
+            delete obj[field];
+        });
+
+        for (const key in obj) {
+            obj[key] = sanitize(obj[key]);
+        }
+
+        return obj;
+    }
+
+    return data;
+}
 
 function createProxy(service) {
+    if (!breakers[service.route]) {
+        breakers[service.route] = new CircuitBreaker(
+            config.circuitBreaker.failureThreshold,
+            config.circuitBreaker.recoveryTimeout
+        );
+    }
+
+    const breaker = breakers[service.route];
+
+    if (!balancers[service.route]) {
+        balancers[service.route] = new LoadBalancer(
+            service.name,
+            service.targets
+        );
+    }
+
+    const balancer = balancers[service.route];
+
     return createProxyMiddleware({
-        target: service.targets[0],
+        router: (req) => {
+            const target = balancer.next();
+            req.target = target;
+            return target;
+        },
+
         changeOrigin: true,
-        logLevel: "debug",
 
-        pathRewrite: (path, req) => {
-            console.log("\n========== PATH REWRITE ==========");
-            console.log("Original Path :", path);
-            console.log("Base URL      :", req.baseUrl);
-            console.log("URL           :", req.url);
+        selfHandleResponse: true,
 
-            // /api/v1/auth/login -> /auth/login
-            if (req.baseUrl.endsWith("/auth")) {
-                return "/auth" + path;
-            }
+        proxyTimeout: config.proxyTimeout,
+        timeout: config.requestTimeout,
 
-            // /api/v1/users -> /users
-            if (req.baseUrl.endsWith("/users")) {
-                return "/users" + path;
-            }
-
-            // /api/v1/products -> /products
-            if (req.baseUrl.endsWith("/products")) {
-                return "/products" + path;
-            }
-
-            return path;
+        pathRewrite: (path) => {
+            return service.route + path;
         },
 
         on: {
             proxyReq: (proxyReq, req) => {
-                // Forward JSON body for POST/PUT/PATCH requests
-                bodyForwarder(proxyReq, req);
-
-                console.log("\n========== PROXY REQUEST ==========");
-                console.log("Method :", req.method);
-                console.log("BaseUrl:", req.baseUrl);
-                console.log("URL    :", req.url);
-                console.log("Target :", service.targets[0]);
-                console.log("===================================\n");
-            },
-
-            proxyRes: (proxyRes) => {
-                console.log(
-                    `✅ Proxy Response Status: ${proxyRes.statusCode}`
+                proxyReq.setHeader("x-request-id", req.reqid);
+                proxyReq.setHeader("x-gateway", "Production API Gateway");
+                proxyReq.setHeader("x-gateway-version", "1.0");
+                proxyReq.setHeader("x-forwarded-by", "Node API Gateway");
+                proxyReq.setHeader(
+                    "x-request-start",
+                    Date.now().toString()
                 );
+                proxyReq.setHeader("x-api-version", "v1");
+                proxyReq.setHeader(
+                    "x-client-type",
+                    req.user ? "jwt" : "api-key"
+                );
+                proxyReq.setHeader(
+                    "x-http-method",
+                    req.method
+                );
+
+                bodyForwarder(proxyReq, req);
+                proxyLogger(req, service);
             },
 
-            error: (err) => {
-                console.error("\n========== PROXY ERROR ==========");
-                console.error(err);
-                console.error("=================================\n");
+            proxyRes: (proxyRes, req, res) => {
+                let body = "";
+
+                proxyRes.on("data", (chunk) => {
+                    body += chunk;
+                });
+
+                proxyRes.on("end", () => {
+                    breaker.success();
+
+                    try {
+                        let data = JSON.parse(body);
+
+                        data = sanitize(data);
+
+                        res.status(proxyRes.statusCode).json({
+                            success: true,
+                            gateway: "Production API Gateway",
+                            timestamp: Date.now(),
+                            data,
+                        });
+                    } catch {
+                        res.status(proxyRes.statusCode).send(body);
+                    }
+                });
+            },
+
+            error: async (err, req, res) => {
+                await proxyError(
+                    err,
+                    req,
+                    res,
+                    breaker,
+                    retryRequest,
+                    config
+                );
             },
         },
     });

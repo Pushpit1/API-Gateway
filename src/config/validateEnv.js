@@ -1,5 +1,6 @@
 const requiredEnv = [
     "PORT",
+    "JWT_SECRET",
     "USER_SERVICE_URL",
     "PRODUCT_SERVICE_URL",
 ];

@@ -19,8 +19,8 @@ spec:
     spec:
       containers:
         - name: api-gateway
-          image: pushpit01/api-gateway:latest
-          imagePullPolicy: Always
+          image: local/api-gateway:dev
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 3000

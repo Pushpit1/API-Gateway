@@ -5,7 +5,7 @@ const jwt = require("jsonwebtoken");
 const token = jwt.sign(
     {
         userId: 1,
-        name: "Pushpit",
+        name: "Local demo administrator",
         role: "admin",
     },
     process.env.JWT_SECRET,

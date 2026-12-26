@@ -26,7 +26,7 @@ module.exports = (req, res, next) => {
         });
     }
 
-    req.apiClient = client;
+    req.apiClient = { name: client.name };
 
     next();
 };

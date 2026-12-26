@@ -19,8 +19,8 @@ spec:
     spec:
       containers:
         - name: product-service
-          image: pushpit01/product-service:latest
-          imagePullPolicy: Always
+          image: local/product-service:dev
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 5001

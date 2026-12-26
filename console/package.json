@@ -1,0 +1,1 @@
+{"name":"api-gateway-console","private":true,"type":"module","scripts":{"test":"node --test engine.test.mjs","build":"node --check engine.mjs && node --check app.mjs"}}

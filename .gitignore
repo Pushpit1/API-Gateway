@@ -13,3 +13,7 @@ dist
 .idea
 
 .DS_Store
+.env.*
+!.env.example
+*.tar
+.vercel
